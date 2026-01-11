@@ -44,7 +44,7 @@ public class ChordNode implements Serializable {
         if (key > nodeId && key <= successor.getNodeId()) {
             return successor;
         }
-        // Simplified lookup - in real Chord, this would be more complex
+        // Simplified lookup 
         return this;
     }
 

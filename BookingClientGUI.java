@@ -3,6 +3,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.rmi.Naming;
+import java.time.LocalDate;
 import java.util.List;
 
 public class BookingClientGUI extends JFrame {
@@ -11,7 +12,6 @@ public class BookingClientGUI extends JFrame {
 
     // GUI Components
     private JTextField userIdField;
-    private JTextField dateField;
     private JTextField timeField;
     private JTextArea outputArea;
     private JButton connectButton;
@@ -60,9 +60,6 @@ public class BookingClientGUI extends JFrame {
         // Input Panel
         JPanel inputPanel = new JPanel(new GridLayout(3, 2, 5, 5));
         inputPanel.setBorder(BorderFactory.createTitledBorder("Dados da Reserva"));
-        inputPanel.add(new JLabel("Data (YYYY-MM-DD):"));
-        dateField = new JTextField();
-        inputPanel.add(dateField);
         inputPanel.add(new JLabel("Hora (HH:00):"));
         timeField = new JTextField();
         inputPanel.add(timeField);
@@ -164,7 +161,7 @@ public class BookingClientGUI extends JFrame {
             public void actionPerformed(ActionEvent e) {
                 int result = JOptionPane.showConfirmDialog(
                         BookingClientGUI.this,
-                        "Tem certeza que deseja apagar todos os dados?\nOs dados não serão preservados.",
+                        "Tem certeza que deseja apagar todos os dados?\n",
                         "Confirmar Fechamento",
                         JOptionPane.YES_NO_OPTION,
                         JOptionPane.QUESTION_MESSAGE);
@@ -207,11 +204,9 @@ public class BookingClientGUI extends JFrame {
 
     private void listAvailableSlots() {
         try {
-            String date = dateField.getText().trim();
-            if (date.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Por favor, insira uma data.", "Erro", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
+            // String date = dateField.getText().trim();
+            LocalDate mydate = java.time.LocalDate.now();
+            String date = mydate.toString();
 
             List<String> slots = bookingService.listSlots(date);
             outputArea.append("📅 Slots disponíveis para " + date + ":\n");
@@ -231,11 +226,14 @@ public class BookingClientGUI extends JFrame {
 
     private void bookSlot() {
         try {
-            String date = dateField.getText().trim();
+            LocalDate mydate = java.time.LocalDate.now();
+            String date = mydate.toString();
             String time = timeField.getText();
+            char target = ':';
+            int index = time.indexOf(target);
 
-            if (date.isEmpty() || time.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Por favor, insira data e hora.", "Erro",
+            if (time.isEmpty() || time.length() < 5 || index != -1) {
+                JOptionPane.showMessageDialog(this, "Por favor, insira a hora.", "Erro",
                         JOptionPane.ERROR_MESSAGE);
                 return;
             }
@@ -256,11 +254,14 @@ public class BookingClientGUI extends JFrame {
 
     private void cancelBooking() {
         try {
-            String date = dateField.getText().trim();
+            LocalDate mydate = java.time.LocalDate.now();
+            String date = mydate.toString();
             String time = timeField.getText();
+            String target = ":";
+            int index = time.indexOf(target);
 
-            if (date.isEmpty() || time.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Por favor, insira data e hora.", "Erro",
+            if (time.isEmpty() || time.length() < 5 || index != -1) {
+                JOptionPane.showMessageDialog(this, "Por favor, insira hora.", "Erro",
                         JOptionPane.ERROR_MESSAGE);
                 return;
             }
